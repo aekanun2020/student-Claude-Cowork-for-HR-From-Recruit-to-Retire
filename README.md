@@ -15,7 +15,7 @@
 | Node.js 18 ขึ้นไป | ให้ Claude Desktop ต่อ MCP ผ่าน `npx mcp-remote` |
 | Claude Desktop + แผน Pro หรือ Team | ใช้งาน Claude และสร้างไฟล์ Word / Excel / PowerPoint |
 
-เครื่องควรมี RAM 8 GB ขึ้นไป ชุด Lab ใช้ประมาณ 3 GB และครั้งแรกต้องดาวน์โหลดประมาณ 4 GB
+เครื่องควรมี RAM 8 GB ขึ้นไป ชุด Lab ใช้ประมาณ 3 GB และครั้งแรกต้องดาวน์โหลดประมาณ 6 GB
 
 ## เริ่มใช้งาน
 

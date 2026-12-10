@@ -73,7 +73,7 @@ if [ "$OURS" -gt 0 ]; then
 elif docker image inspect hr-lab-hr-database hr-lab-hr-documents >/dev/null 2>&1; then
   ok "ดาวน์โหลดและเตรียมชุด Lab ไว้แล้ว (ตอนนี้หยุดอยู่ เริ่มด้วย ./start.sh)"
 else
-  warn "ยังไม่เคยรันชุด Lab บนเครื่องนี้" "รัน ./start.sh หนึ่งครั้งก่อนวันอบรม เพื่อดาวน์โหลดล่วงหน้าประมาณ 4 GB"
+  warn "ยังไม่เคยรันชุด Lab บนเครื่องนี้" "รัน ./start.sh หนึ่งครั้งก่อนวันอบรม เพื่อดาวน์โหลดล่วงหน้าประมาณ 6 GB"
 fi
 
 echo

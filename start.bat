@@ -14,7 +14,7 @@ if errorlevel 1 goto firstrun
 echo Starting HR Lab...
 goto startlab
 :firstrun
-echo Starting HR Lab for the first time. This takes 5-30 minutes, about 4 GB to download. Keep this window open.
+echo Starting HR Lab for the first time. This takes 5-30 minutes, about 6 GB to download. Keep this window open.
 :startlab
 docker compose up -d --build
 if errorlevel 1 (

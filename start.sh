@@ -5,7 +5,7 @@ if ! docker info >/dev/null 2>&1; then echo "กรุณาเปิด Docker 
 if docker image inspect hr-lab-hr-database hr-lab-hr-documents >/dev/null 2>&1 && docker volume inspect hr-lab_hr_ollama_data >/dev/null 2>&1; then
   echo "กำลังเริ่ม HR Lab..."
 else
-  echo "กำลังเริ่ม HR Lab ครั้งแรก ใช้เวลา 5-30 นาที เพราะต้องดาวน์โหลดประมาณ 4 GB ห้ามปิดหน้าต่างนี้..."
+  echo "กำลังเริ่ม HR Lab ครั้งแรก ใช้เวลา 5-30 นาที เพราะต้องดาวน์โหลดประมาณ 6 GB ห้ามปิดหน้าต่างนี้..."
 fi
 if ! docker compose up -d --build; then
   echo
