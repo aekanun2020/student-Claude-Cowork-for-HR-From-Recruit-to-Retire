@@ -1,0 +1,4 @@
+notes/ export-ignore
+.gitattributes export-ignore
+tools/build-learner-kit.sh export-ignore
+tools/md_to_pdf.py export-ignore

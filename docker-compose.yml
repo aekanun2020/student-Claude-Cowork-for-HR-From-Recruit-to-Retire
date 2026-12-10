@@ -1,0 +1,121 @@
+# Claude Cowork for HR — Lab Kit
+# รันทั้งชุดด้วยคำสั่งเดียว:  docker compose up -d --build
+#
+#   sqlserver   ฐานข้อมูล HRDB (ข้อมูลพนักงานสมมติ)
+#   db-init     สร้างตาราง + เติมข้อมูลครั้งแรก แล้วจบการทำงานเอง
+#   hr-database MCP Server ถามข้อมูลพนักงาน      -> http://localhost:9000/mcp
+#   hr-documents MCP Server ค้นเอกสาร HR (RAG)   -> http://localhost:8000/mcp
+#   qdrant / ollama  ที่เก็บ vector และตัวสร้าง embedding ของ RAG
+name: hr-lab
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: hr-lab-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-HrLab-2026-Admin}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    ports:
+      - "127.0.0.1:${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - hr_mssql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: hr-lab-db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-HrLab-2026-Admin}
+      HR_READER_PASSWORD: ${HR_READER_PASSWORD:-HrLab-2026-Reader}
+      RESET_DB: ${RESET_DB:-0}
+    volumes:
+      - ./database:/init:ro
+    entrypoint: ["/bin/bash", "/init/init-db.sh"]
+    restart: "no"
+
+  hr-database:
+    build: ./mcp-servers/mssql-mcp-server
+    container_name: hr-lab-database-mcp
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_SERVER: sqlserver
+      DB_NAME: HRDB
+      DB_USER: hr_reader
+      DB_PASSWORD: ${HR_READER_PASSWORD:-HrLab-2026-Reader}
+      # ข้อมูลตัวอย่างถูกสร้างให้ "วันนี้" คือ 29 พ.ย. 2569 จึงบอก Claude ผ่านเครื่องมือ get_database_context
+      # ถ้าต่อฐานข้อมูลจริงของบริษัท ให้ลบบรรทัด DATASET_NOTE ออก
+      DATASET_NOTE: "This is a synthetic HR dataset frozen at 2026-11-29 (29 November 2569 BE). Treat 2026-11-29 as today for tenure, age, days in probation and any other date arithmetic, and label reports as of that date. Do not use the real current date or GETDATE() as today."
+      HOST: 0.0.0.0
+      PORT: "8000"
+      ENVIRONMENT: production
+    ports:
+      - "127.0.0.1:${HR_DATABASE_MCP_PORT:-9000}:8000"
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    container_name: hr-lab-qdrant
+    volumes:
+      - hr_qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: hr-lab-ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+    volumes:
+      - hr_ollama_data:/root/.ollama
+      - ./mcp-servers/rag-mcp-server/ollama-entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q \"$$EMBEDDING_MODEL\""]
+      interval: 10s
+      timeout: 5s
+      retries: 180
+      start_period: 20s
+    restart: unless-stopped
+
+  hr-documents:
+    build: ./mcp-servers/rag-mcp-server
+    container_name: hr-lab-documents-mcp
+    depends_on:
+      qdrant:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDING_PROVIDER: ollama
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      OLLAMA_URL: http://ollama:11434
+      HOST: 0.0.0.0
+      PORT: "8000"
+      ENVIRONMENT: production
+    ports:
+      - "127.0.0.1:${HR_DOCUMENTS_MCP_PORT:-8000}:8000"
+    volumes:
+      # วางไฟล์ PDF / .md / .txt ของ HR ในโฟลเดอร์ hr-documents แล้วสั่ง Claude ให้ add_directory "/home/mcpuser/documents"
+      - ./hr-documents:/home/mcpuser/documents:ro
+    restart: unless-stopped
+
+volumes:
+  hr_mssql_data:
+  hr_qdrant_data:
+  hr_ollama_data:

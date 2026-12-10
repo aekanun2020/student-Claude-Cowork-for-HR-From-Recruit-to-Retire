@@ -1,0 +1,8 @@
+.env
+logs/
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+# สื่อของวิทยากรอยู่ใน repo ส่วนตัว instructor-Claude-Cowork-for-HR-From-Recruit-to-Retire ซึ่ง clone มาไว้ที่โฟลเดอร์นี้
+/instructor/
