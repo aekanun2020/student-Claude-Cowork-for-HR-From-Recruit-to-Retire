@@ -86,7 +86,7 @@ if ($ours -gt 0) {
 } elseif ($dockerOk) {
   docker image inspect hr-lab-hr-database hr-lab-hr-documents *> $null
   if ($LASTEXITCODE -eq 0) { Ok "Lab kit is downloaded and built (currently stopped; start it with start.bat)" }
-  else { Warn "The lab kit has never been started on this PC" "Double-click start.bat once before class to pre-download about 4 GB" }
+  else { Warn "The lab kit has never been started on this PC" "Double-click start.bat once before class to pre-download about 6 GB" }
 }
 
 Write-Host ""
